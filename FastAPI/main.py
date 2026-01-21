@@ -1,18 +1,25 @@
-from typing import Union
-
 from fastapi import FastAPI
+from pydantic import BaseModel
+from valuer import value_estimator
 
 app = FastAPI()
 
+class ApartmentInfo(BaseModel):
+    surface: float
+    n_rooms: int
 
 @app.get("/")
-def read_root():
+def home():
+    return {"message": "Apartment Value Estimator API"}
+
+
+@app.post("/valuer/")
+def est_price(data: ApartmentInfo):
+    estimated_price = value_estimator(data.surface, data.n_rooms)
     return {
-  "item_id": 1,
-  "q": "Coke"
-}
-
-
-@app.get("/items/{item_id}")
-def read_item(item_id: int, q: Union[str, None] = None):
-    return {"item_id": item_id, "q": q}
+        "estimated_price": estimated_price,
+        "features": {
+            "surface": data.surface,
+            "n_rooms": data.n_rooms
+        }
+    }
